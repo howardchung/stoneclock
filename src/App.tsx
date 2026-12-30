@@ -5,6 +5,11 @@ import { SheetVisualizer } from './components/SheetVisualizer';
 import { ZoneSelector } from './components/ZoneSelector';
 import { useThrowHistory } from './hooks/useThrowHistory';
 import { useWakeLock } from './hooks/useWakeLock';
+import {
+  triggerVibration,
+  VIBRATE_START_PATTERN,
+  VIBRATE_STOP_PATTERN,
+} from './lib/haptics';
 import { fitCalibrationModel, predictZone } from './lib/predictor';
 import { getZoneInfo, TIMING_MODES, ZONE_SHORT, ZONE_THROUGH } from './lib/zones';
 import type { TimingMode } from './types';
@@ -70,6 +75,7 @@ export function App() {
     stopLoop();
     const now = performance.now();
     startTimeRef.current = now;
+    triggerVibration(VIBRATE_START_PATTERN);
     setElapsedMs(0);
     setSelectedZone(null);
     setTimerState('running');
@@ -84,6 +90,7 @@ export function App() {
   const stopTimer = useCallback(() => {
     stopLoop();
     const finalMs = performance.now() - startTimeRef.current;
+    triggerVibration(VIBRATE_STOP_PATTERN);
     setElapsedMs(finalMs);
     setTimerState('stopped');
   }, [stopLoop]);
